@@ -1,0 +1,168 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == "jesusnwadavid9@gmail.com"
+      );
+    }
+
+    function isOwner(userId) {
+      return (isSignedIn() && request.auth.uid == userId) || isAdmin();
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'username', 'email', 'createdAt', 'balance', 'totalDeposit', 'totalWithdraw', 'totalProfit', 'totalInvest']) &&
+             data.keys().size() == 9 &&
+             data.uid is string &&
+             data.username is string && data.username.size() >= 3 && data.username.size() <= 30 &&
+             data.email is string && data.email.size() <= 100 &&
+             data.balance is number &&
+             data.totalDeposit is number &&
+             data.totalWithdraw is number &&
+             data.totalProfit is number &&
+             data.totalInvest is number &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['type', 'amount', 'status', 'trx', 'createdAt']) &&
+             data.keys().size() == 5 &&
+             data.type in ['deposit', 'withdraw', 'invest', 'profit', 'referral', 'trade-profit'] &&
+             data.amount is number &&
+             data.status in ['pending', 'completed', 'rejected'] &&
+             data.trx is string &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll(['planId', 'planName', 'amount', 'profit', 'status', 'createdAt']) &&
+             data.keys().size() == 6 &&
+             data.planId is string &&
+             data.planName is string &&
+             data.amount is number &&
+             data.profit is number &&
+             data.status in ['running', 'completed'] &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['title', 'message', 'type', 'read', 'createdAt']) &&
+             data.keys().size() == 5 &&
+             data.title is string && data.title.size() <= 200 &&
+             data.message is string && data.message.size() <= 1000 &&
+             data.type is string && data.type.size() <= 50 &&
+             data.read is bool &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidUsername(data) {
+      return data.keys().hasAll(['uid']) &&
+             data.keys().size() == 1 &&
+             data.uid is string;
+    }
+
+    function isValidCurrency(data) {
+      return data.keys().hasAll(['name', 'symbol', 'price', 'type', 'isCrypto', 'status']) &&
+             data.name is string && data.name.size() <= 100 &&
+             data.symbol is string && data.symbol.size() <= 20 &&
+             data.price is number &&
+             data.type in ['crypto', 'fiat'] &&
+             data.isCrypto is bool &&
+             data.status in ['active', 'inactive'];
+    }
+
+    // Currencies
+    match /currencies/{currencyId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidCurrency(request.resource.data);
+      allow update: if isSignedIn() && (
+        isAdmin() || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'isEnabled', 'ranking', 'tradeStatus', 'highlight', 'price', 'updatedAt']))
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Other management collections used in ManagementListPage
+    match /markets/{id} { allow read: if true; allow write: if isSignedIn(); }
+    match /coin_pairs/{id} { allow read: if true; allow write: if isSignedIn(); }
+    match /investment_plans/{id} { allow read: if true; allow write: if isSignedIn(); }
+    match /referrals/{id} { allow read: if true; allow write: if isSignedIn(); }
+    match /support_tickets/{id} { allow read: if isSignedIn(); allow write: if isSignedIn(); }
+    match /subscribers/{id} { allow read: if isSignedIn(); allow write: if true; }
+    match /login_history/{id} { allow read, write: if isSignedIn(); }
+    match /subscriptions/{id} { allow read, write: if isSignedIn(); }
+
+    // User profiles
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if isOwner(userId) && 
+                      request.resource.data.uid == resource.data.uid &&
+                      request.resource.data.email == resource.data.email &&
+                      request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isAdmin();
+
+      match /transactions/{transactionId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidTransaction(request.resource.data) && request.resource.data.createdAt == request.time;
+      }
+
+      match /orders/{orderId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidOrder(request.resource.data) && request.resource.data.createdAt == request.time;
+      }
+
+      match /notifications/{notificationId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidNotification(request.resource.data) && request.resource.data.createdAt == request.time;
+        allow update: if isOwner(userId) && 
+                        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']) &&
+                        isValidNotification(request.resource.data);
+      }
+    }
+
+    // Username reservations (for uniqueness)
+    match /usernames/{username} {
+      allow get: if true; // Publicly readable to check existence
+      allow create: if isSignedIn() && isOwner(request.resource.data.uid) && isValidUsername(request.resource.data);
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && request.auth.uid == adminId;
+      allow list: if isAdmin();
+    }
+
+    match /global_stats/{statId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /system_configs/{configId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Collection Group rules (for admin overviews)
+    match /{path=**}/orders/{orderId} {
+      allow list: if isAdmin();
+    }
+    match /{path=**}/transactions/{transactionId} {
+      allow list: if isAdmin();
+    }
+  }
+}

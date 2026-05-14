@@ -1,0 +1,167 @@
+{
+  "entities": {
+    "users": {
+        "title": "User",
+        "description": "User profile data and account balances",
+        "type": "object",
+        "properties": {
+            "uid": { "type": "string" },
+            "username": { "type": "string" },
+            "email": { "type": "string" },
+            "balance": { "type": "number" },
+            "totalDeposit": { "type": "number" },
+            "totalWithdraw": { "type": "number" },
+            "totalProfit": { "type": "number" },
+            "totalInvest": { "type": "number" },
+            "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["uid", "username", "email", "balance"]
+    },
+    "transactions": {
+        "title": "Transaction",
+        "description": "Financial transaction record",
+        "type": "object",
+        "properties": {
+            "type": { "type": "string", "enum": ["deposit", "withdraw", "invest", "profit", "referral", "trade-profit"] },
+            "amount": { "type": "number" },
+            "status": { "type": "string", "enum": ["pending", "completed", "rejected"] },
+            "remark": { "type": "string" },
+            "trx": { "type": "string" },
+            "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["type", "amount", "status", "trx", "createdAt"]
+    },
+    "orders": {
+        "title": "Trading Order",
+        "description": "Live trading or investment order",
+        "type": "object",
+        "properties": {
+            "planId": { "type": "string" },
+            "planName": { "type": "string" },
+            "amount": { "type": "number" },
+            "profit": { "type": "number" },
+            "status": { "type": "string", "enum": ["running", "completed"] },
+            "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["planId", "amount", "status", "createdAt"]
+    },
+    "usernames": {
+        "title": "Username",
+        "description": "Reserved usernames to ensure uniqueness",
+        "type": "object",
+        "properties": {
+            "uid": { "type": "string" }
+        },
+        "required": ["uid"]
+    },
+    "notifications": {
+        "title": "Notification",
+        "description": "User notification or alert",
+        "type": "object",
+        "properties": {
+            "title": { "type": "string" },
+            "message": { "type": "string" },
+            "type": { "type": "string" },
+            "read": { "type": "boolean" },
+            "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["title", "message", "type", "read", "createdAt"]
+    },
+    "admins": {
+        "title": "Admin",
+        "description": "Administrative account records",
+        "type": "object",
+        "properties": {
+            "email": { "type": "string" },
+            "role": { "type": "string", "enum": ["superadmin", "moderator"] },
+            "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["email", "role", "createdAt"]
+    },
+    "system_configs": {
+        "title": "System Configuration",
+        "description": "Global system settings and toggles",
+        "type": "object",
+        "properties": {
+            "userRegistration": { "type": "boolean" },
+            "forceSsl": { "type": "boolean" },
+            "agreePolicy": { "type": "boolean" },
+            "forcePassword": { "type": "boolean" },
+            "kyc": { "type": "boolean" },
+            "emailVerify": { "type": "boolean" },
+            "emailNotify": { "type": "boolean" },
+            "mobileVerify": { "type": "boolean" },
+            "smsNotify": { "type": "boolean" },
+            "pushNotify": { "type": "boolean" },
+            "language": { "type": "boolean" },
+            "metamask": { "type": "boolean" },
+            "siteName": { "type": "string" },
+            "siteTitle": { "type": "string" },
+            "baseColor": { "type": "string" },
+            "secondaryColor": { "type": "string" },
+            "currency": { "type": "string" },
+            "currencySymbol": { "type": "string" },
+            "emailFromName": { "type": "string" },
+            "emailFromEmail": { "type": "string" },
+            "emailBody": { "type": "string" },
+            "updatedAt": { "type": "string", "format": "date-time" }
+        }
+    },
+    "currencies": {
+        "title": "Currency",
+        "description": "Cryptocurrency or fiat currency record",
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "symbol": { "type": "string" },
+          "price": { "type": "number" },
+          "type": { "type": "string", "enum": ["crypto", "fiat"] },
+          "isCrypto": { "type": "boolean" },
+          "status": { "type": "string", "enum": ["active", "inactive"] },
+          "ranking": { "type": "number" },
+          "highlight": { "type": "boolean" },
+          "sign": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["name", "symbol", "price", "type", "isCrypto", "status"]
+      }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "users",
+      "description": "User profile document"
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+        "schema": "transactions",
+        "description": "User transaction history"
+    },
+    "/users/{userId}/orders/{orderId}": {
+        "schema": "orders",
+        "description": "User trading orders"
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+        "schema": "notifications",
+        "description": "User notifications"
+    },
+    "/usernames/{username}": {
+      "schema": "usernames",
+      "description": "Username reservation document"
+    },
+    "/admins/{adminId}": {
+        "schema": "admins",
+        "description": "Admin privileges"
+    },
+    "/global_stats/{statId}": {
+        "description": "System wide statistics"
+    },
+    "/system_configs/{configId}": {
+        "schema": "system_configs",
+        "description": "Global system configurations"
+    },
+    "/currencies/{currencyId}": {
+        "schema": "currencies",
+        "description": "Cryptocurrency and fiat currency data"
+    }
+  }
+}
