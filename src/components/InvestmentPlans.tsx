@@ -53,7 +53,11 @@ const plans: Plan[] = [
   }
 ];
 
-export default function InvestmentPlans() {
+interface InvestmentPlansProps {
+  onAuthClick?: () => void;
+}
+
+export default function InvestmentPlans({ onAuthClick }: InvestmentPlansProps) {
   return (
     <section className="py-24 relative">
       <div className="max-w-7xl mx-auto px-6">
@@ -111,11 +115,14 @@ export default function InvestmentPlans() {
                 ))}
               </div>
 
-              <button className={`w-full py-4 rounded-2xl font-bold transition-all ${
-                plan.recommended 
-                  ? "bg-brand-blue hover:bg-brand-blue/90 text-white shadow-lg shadow-brand-blue/20" 
-                  : "bg-white/5 hover:bg-white/10 text-white border border-white/10"
-              }`}>
+              <button 
+                onClick={onAuthClick}
+                className={`w-full py-4 rounded-2xl font-bold transition-all ${
+                  plan.recommended 
+                    ? "bg-brand-blue hover:bg-brand-blue/90 text-white shadow-lg shadow-brand-blue/20" 
+                    : "bg-white/5 hover:bg-white/10 text-white border border-white/10"
+                }`}
+              >
                 Get Started
               </button>
             </motion.div>

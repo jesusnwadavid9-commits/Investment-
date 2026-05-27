@@ -25,7 +25,8 @@ import {
   Zap,
   ShoppingBag,
   LineChart,
-  Shield
+  Shield,
+  Mail
 } from "lucide-react";
 import { 
   AreaChart, 
@@ -40,7 +41,7 @@ import {
 } from 'recharts';
 import { auth, db } from "../lib/firebase";
 import { doc, getDoc, onSnapshot, collection, query, orderBy, limit, updateDoc, addDoc, serverTimestamp, increment } from "firebase/firestore";
-import { signOut } from "firebase/auth";
+import { signOut, sendEmailVerification } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
 import { useSystemConfig } from "./SystemConfigContext";
 
@@ -108,6 +109,53 @@ export default function UserDashboard({ onLogout }: UserDashboardProps) {
   const [isBotLive, setIsBotLive] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
+
+  // Email verification barrier state
+  const [isEmailVerified, setIsEmailVerified] = useState<boolean>(true);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [verificationError, setVerificationError] = useState<string | null>(null);
+  const [verificationSuccess, setVerificationSuccess] = useState<string | null>(null);
+
+  const handleCheckVerification = async () => {
+    const user = auth.currentUser;
+    if (!user) return;
+    setIsVerifying(true);
+    setVerificationError(null);
+    setVerificationSuccess(null);
+    try {
+      await user.reload();
+      setIsEmailVerified(user.emailVerified);
+      if (user.emailVerified) {
+        setVerificationSuccess("Successfully verified! Your dashboard is now fully unlocked.");
+      } else {
+        setVerificationError("Verification still pending. Please check your Gmail inbox and click the verification link.");
+      }
+    } catch (err: any) {
+      setVerificationError(err.message || "Failed to contact verification server. Please try again.");
+    } finally {
+      setIsVerifying(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    const user = auth.currentUser;
+    if (!user) return;
+    setIsVerifying(true);
+    setVerificationError(null);
+    setVerificationSuccess(null);
+    try {
+      const actionCodeSettings = {
+        url: window.location.origin + "/verify-email?redirect=true",
+        handleCodeInApp: false,
+      };
+      await sendEmailVerification(user, actionCodeSettings);
+      setVerificationSuccess("Verification email resent successfully! Please check your Gmail inbox (and your spam folder).");
+    } catch (err: any) {
+      setVerificationError(err.message || "Failed to resend. Please try again in a few minutes.");
+    } finally {
+      setIsVerifying(false);
+    }
+  };
   
   // Investment Order Form State
   const [selectedCrypto, setSelectedCrypto] = useState("BTC");
@@ -260,11 +308,22 @@ export default function UserDashboard({ onLogout }: UserDashboardProps) {
     const user = auth.currentUser;
     if (!user) return;
 
+    setIsEmailVerified(user.emailVerified);
+
+    if (!user.emailVerified) {
+      return;
+    }
+
     const userPath = `users/${user.uid}`;
     // Real-time listener for user data
     const unsubUser = onSnapshot(doc(db, "users", user.uid), (doc) => {
       if (doc.exists()) {
         setUserData(doc.data());
+      } else {
+        signOut(auth).then(() => {
+          onLogout();
+          alert("Your account has been deactivated or deleted by an administrator.");
+        });
       }
     }, (err) => {
       handleFirestoreError(err, OperationType.GET, userPath);
@@ -331,7 +390,7 @@ export default function UserDashboard({ onLogout }: UserDashboardProps) {
       unsubNotif();
       unsubCurrencies();
     };
-  }, []);
+  }, [isEmailVerified]);
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -359,6 +418,96 @@ export default function UserDashboard({ onLogout }: UserDashboardProps) {
     { label: "Total Withdraw", value: `$${(userData?.totalWithdraw || 0).toFixed(3)}`, icon: ArrowUpRight, color: "text-red-500", bg: "bg-red-500/10" },
     { label: "Total Profit", value: `$${(userData?.totalProfit || 0).toFixed(3)}`, icon: TrendingUp, color: "text-amber-500", bg: "bg-amber-500/10" },
   ];
+
+  if (!isEmailVerified) {
+    return (
+      <div className="min-h-screen w-full bg-[#0c0d10] text-white flex items-center justify-center p-6 relative overflow-hidden">
+        {/* Background elements */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-brand-blue/10 rounded-full blur-[120px]" />
+          <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-emerald-500/5 rounded-full blur-[120px]" />
+        </div>
+
+        <div className="max-w-md w-full relative z-10">
+          <div className="bg-[#16171a] p-8 md:p-10 rounded-[2.5rem] border border-white/5 shadow-2xl relative text-center">
+            <div className="w-20 h-20 bg-brand-blue/10 text-brand-blue rounded-full flex items-center justify-center mx-auto mb-6 glow-blue">
+              <Mail size={40} className="animate-pulse" />
+            </div>
+
+            <h2 className="text-3xl font-bold mb-4 tracking-tight text-white">Verification Required</h2>
+            
+            <p className="text-gray-300 font-medium mb-6 leading-relaxed text-sm md:text-base">
+              Check your Gmail inbox to verify your account by clicking the link on your mail inbox.
+            </p>
+
+            <p className="text-gray-500 text-xs mb-8">
+              Your user dashboard will not function actively until your account is fully verified. Click the verification link in the welcome email sent to your registered address.
+            </p>
+
+            {/* Error Message */}
+            <AnimatePresence>
+              {verificationError && (
+                <motion.div 
+                   key="error-msg"
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="bg-red-500/10 border border-red-500/20 text-red-500 px-4 py-3 rounded-xl flex items-center gap-2 text-xs font-bold mb-4 text-left"
+                >
+                  {verificationError}
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Success Message */}
+            <AnimatePresence>
+              {verificationSuccess && (
+                <motion.div 
+                   key="success-msg"
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 px-4 py-3 rounded-xl flex items-center gap-2 text-xs font-bold mb-4 text-left"
+                >
+                  {verificationSuccess}
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <div className="space-y-3">
+              <button
+                disabled={isVerifying}
+                onClick={handleCheckVerification}
+                className="w-full bg-brand-blue text-white py-4 rounded-xl font-bold hover:bg-brand-blue/90 transition-all text-sm md:text-base flex items-center justify-center gap-2 group shadow-xl shadow-brand-blue/10 disabled:opacity-50"
+              >
+                {isVerifying ? "Checking Status..." : "I have verified my email"}
+              </button>
+
+              <button
+                disabled={isVerifying}
+                onClick={handleResendVerification}
+                className="w-full bg-white/5 text-gray-300 py-3.5 rounded-xl font-bold hover:bg-white/10 hover:text-white transition-all text-sm flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                Resend Verification Email
+              </button>
+
+              <button
+                onClick={onLogout}
+                className="w-full bg-red-500/5 text-red-500 py-3 rounded-xl font-bold hover:bg-red-500/10 transition-all text-sm flex items-center justify-center gap-2"
+              >
+                <LogOut size={16} />
+                Logout Account
+              </button>
+            </div>
+
+            <div className="flex justify-center mt-8">
+              <Mail size={44} className="text-brand-blue/20 animate-bounce" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#0c0d10] text-white flex overflow-hidden">
@@ -561,7 +710,7 @@ export default function UserDashboard({ onLogout }: UserDashboardProps) {
                   <div className="flex items-center gap-3 text-white">
                     <Wallet size={32} className="text-brand-blue" />
                     <div className="text-3xl md:text-4xl font-bold tracking-tight">
-                      ${(userData?.balance || 0).toFixed(3)} USD
+                      ${(userData?.balance || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
                   </div>
                   <p className="text-sm font-bold text-white uppercase tracking-widest">Estimated Total Balance</p>
@@ -759,7 +908,7 @@ export default function UserDashboard({ onLogout }: UserDashboardProps) {
                 <div className="bg-[#16171a] px-6 py-4 rounded-3xl border border-brand-blue/20 flex flex-col items-end shadow-xl shadow-brand-blue/5">
                   <div className="text-[10px] text-gray-500 font-bold uppercase tracking-widest mb-1">Total Investment Balance</div>
                   <div className="text-2xl font-bold text-white tracking-tight">
-                    ${((userData?.balance || 0) + (userData?.totalProfit || 0)).toFixed(3)} USD
+                    ${((userData?.balance || 0) + (userData?.totalProfit || 0)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
                 </div>
               </div>
@@ -896,7 +1045,7 @@ export default function UserDashboard({ onLogout }: UserDashboardProps) {
                         <div className="space-y-2">
                           <div className="flex justify-between items-center pl-1">
                             <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Amount (USD)</label>
-                            <span className="text-[10px] font-bold text-brand-blue">Bal: ${(userData?.balance || 0).toFixed(2)}</span>
+                            <span className="text-[10px] font-bold text-brand-blue">Bal: ${(userData?.balance || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                           </div>
                           <input 
                             type="number"
@@ -1652,7 +1801,7 @@ export default function UserDashboard({ onLogout }: UserDashboardProps) {
                           className="w-full bg-[#0c0d10] border border-white/10 rounded-xl px-5 py-4 text-sm font-medium text-white outline-none focus:border-brand-blue/50 transition-all font-bold"
                         />
                         <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest pl-1">
-                          Available Balance: <span className="text-brand-blue">${(userData?.balance || 0).toFixed(2)}</span>
+                          Available Balance: <span className="text-brand-blue">${(userData?.balance || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                         </p>
                       </div>
 

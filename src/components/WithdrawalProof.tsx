@@ -11,10 +11,14 @@ const withdrawalData = [
   { name: "Weekly Payout Summary", id: "WEEK-17-2026", amount: "$3,112,450.00", method: "Network Settlement", time: "Apr 27 - May 03" },
   { name: "Previous Day Total", id: "PAY-2026-05-06", amount: "$475,920.00", method: "Instant Batch", time: "May 06, 2026" },
   { name: "Previous Day Total", id: "PAY-2026-05-05", amount: "$504,100.25", method: "Instant Batch", time: "May 05, 2026" },
+  { name: "Previous Day Total", id: "PAY-2026-05-04", amount: "$465,550.00", method: "Instant Batch", time: "May 04, 2026" },
+  { name: "Previous Day Total", id: "PAY-2026-05-03", amount: "$491,240.20", method: "Instant Batch", time: "May 03, 2026" },
+  { name: "Last Week Total Payout", id: "WEEK-16-2026", amount: "$2,890,100.00", method: "Network Settlement", time: "Apr 20 - Apr 26" },
+  { name: "Previous Day Total", id: "PAY-2026-05-02", amount: "$502,320.00", method: "Instant Batch", time: "May 02, 2026" }
 ];
 
 export default function WithdrawalProof() {
-  const [visibleItems, setVisibleItems] = useState(6);
+  const [visibleItems, setVisibleItems] = useState(5);
 
   return (
     <section className="py-24 relative overflow-hidden bg-black/40">
@@ -100,7 +104,7 @@ export default function WithdrawalProof() {
         {visibleItems < withdrawalData.length && (
             <div className="mt-16 text-center">
                 <button 
-                  onClick={() => setVisibleItems(prev => prev + 2)}
+                  onClick={() => setVisibleItems(prev => prev + 5)}
                   className="px-10 py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl font-bold transition-all"
                 >
                     Load More Transactions
