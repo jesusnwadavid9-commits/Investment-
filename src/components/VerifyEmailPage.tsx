@@ -51,7 +51,7 @@ export default function VerifyEmailPage() {
       console.error("Signout during verify redirection failed", e);
     }
     // Force direct reload to the dedicated login route so that it mounts clean
-    window.location.href = "/login";
+    window.location.href = "/#/login";
   };
 
   return (

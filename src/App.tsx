@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Stats from "./components/Stats";
@@ -160,7 +160,7 @@ export default function App() {
 
   return (
     <SystemConfigProvider>
-      <BrowserRouter>
+      <HashRouter>
         <Routes>
           <Route path="/" element={
             user && user.emailVerified ? <Navigate to="/dashboard" /> : (
@@ -209,8 +209,8 @@ export default function App() {
             user && user.emailVerified ? <Navigate to="/dashboard" /> : (
               <div className="relative selection:bg-brand-blue/30 overflow-x-hidden animate-fade-in">
                 <AuthPage 
-                  onBack={() => window.location.href = "/"} 
-                  onSuccess={() => window.location.href = "/dashboard"} 
+                  onBack={() => window.location.href = "/#/"} 
+                  onSuccess={() => window.location.href = "/#/dashboard"} 
                   defaultLogin={true}
                 />
                 <div className="fixed inset-0 pointer-events-none -z-20">
@@ -241,7 +241,7 @@ export default function App() {
 
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
-      </BrowserRouter>
+      </HashRouter>
     </SystemConfigProvider>
   );
 }
