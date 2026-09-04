@@ -4,9 +4,10 @@ import { useSystemConfig } from "./SystemConfigContext";
 
 interface HeroProps {
   onAuthClick: () => void;
+  user?: any;
 }
 
-export default function Hero({ onAuthClick }: HeroProps) {
+export default function Hero({ onAuthClick, user }: HeroProps) {
   const { configs } = useSystemConfig();
   return (
     <section className="relative pt-32 pb-20 overflow-hidden min-h-screen">
@@ -119,16 +120,32 @@ export default function Hero({ onAuthClick }: HeroProps) {
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              {configs.userRegistration && (
+              {user && user.emailVerified ? (
+                <button 
+                  onClick={() => {
+                    window.location.href = "/#/dashboard";
+                  }}
+                  className="w-full sm:w-auto bg-brand-blue text-white px-10 py-5 rounded-2xl font-bold text-lg hover:bg-brand-blue/90 hover:glow-blue transition-all transform hover:scale-105 flex items-center justify-center gap-3 group cursor-pointer shadow-xl shadow-brand-blue/20"
+                >
+                  Go to Dashboard
+                  <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+                </button>
+              ) : configs.userRegistration ? (
                 <button 
                   onClick={onAuthClick}
-                  className="w-full sm:w-auto bg-brand-blue text-white px-10 py-5 rounded-2xl font-bold text-lg hover:bg-brand-blue/90 hover:glow-blue transition-all transform hover:scale-105 flex items-center justify-center gap-3 group"
+                  className="w-full sm:w-auto bg-brand-blue text-white px-10 py-5 rounded-2xl font-bold text-lg hover:bg-brand-blue/90 hover:glow-blue transition-all transform hover:scale-105 flex items-center justify-center gap-3 group cursor-pointer"
                 >
                   Join Now Free
                   <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
                 </button>
-              )}
-              <button className="w-full sm:w-auto bg-white/5 border border-white/10 text-white px-10 py-5 rounded-2xl font-bold text-lg hover:bg-white/10 transition-all flex items-center justify-center gap-3">
+              ) : null}
+              <button 
+                onClick={() => {
+                  const feat = document.getElementById("features");
+                  if (feat) feat.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="w-full sm:w-auto bg-white/5 border border-white/10 text-white px-10 py-5 rounded-2xl font-bold text-lg hover:bg-white/10 transition-all flex items-center justify-center gap-3 cursor-pointer"
+              >
                 <Play size={20} className="text-brand-blue fill-brand-blue" />
                 Watch Demo
               </button>

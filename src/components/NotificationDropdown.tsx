@@ -28,6 +28,8 @@ export default function NotificationDropdown({ isOpen, onClose }: { isOpen: bool
         createdAt: doc.data().createdAt
       }));
       updateActivities(userActivities);
+    }, (err) => {
+      console.warn("Notification users listener warning:", err);
     });
 
     // Listen to latest orders
@@ -40,6 +42,8 @@ export default function NotificationDropdown({ isOpen, onClose }: { isOpen: bool
         createdAt: doc.data().createdAt
       }));
       updateActivities(orderActivities);
+    }, (err) => {
+      console.warn("Notification orders listener warning:", err);
     });
 
     // Listen to latest transactions
@@ -56,6 +60,8 @@ export default function NotificationDropdown({ isOpen, onClose }: { isOpen: bool
         };
       });
       updateActivities(transActivities);
+    }, (err) => {
+      console.warn("Notification transactions listener warning:", err);
     });
 
     return () => {

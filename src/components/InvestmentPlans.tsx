@@ -55,9 +55,10 @@ const plans: Plan[] = [
 
 interface InvestmentPlansProps {
   onAuthClick?: () => void;
+  user?: any;
 }
 
-export default function InvestmentPlans({ onAuthClick }: InvestmentPlansProps) {
+export default function InvestmentPlans({ onAuthClick, user }: InvestmentPlansProps) {
   return (
     <section className="py-24 relative">
       <div className="max-w-7xl mx-auto px-6">
@@ -116,14 +117,20 @@ export default function InvestmentPlans({ onAuthClick }: InvestmentPlansProps) {
               </div>
 
               <button 
-                onClick={onAuthClick}
-                className={`w-full py-4 rounded-2xl font-bold transition-all ${
+                onClick={() => {
+                  if (user && user.emailVerified) {
+                    window.location.href = "/#/dashboard";
+                  } else if (onAuthClick) {
+                    onAuthClick();
+                  }
+                }}
+                className={`w-full py-4 rounded-2xl font-bold transition-all cursor-pointer ${
                   plan.recommended 
                     ? "bg-brand-blue hover:bg-brand-blue/90 text-white shadow-lg shadow-brand-blue/20" 
                     : "bg-white/5 hover:bg-white/10 text-white border border-white/10"
                 }`}
               >
-                Get Started
+                {user && user.emailVerified ? "Invest in Dashboard" : "Get Started"}
               </button>
             </motion.div>
           ))}

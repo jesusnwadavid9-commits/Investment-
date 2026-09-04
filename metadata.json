@@ -2,5 +2,7 @@
   "name": "AITrade - AI Crypto Trading Platform",
   "description": "Premium AI-powered crypto trading platform with real-time analytics, automated strategies, and advanced portfolio management.",
   "requestFramePermissions": [],
-  "majorCapabilities": []
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

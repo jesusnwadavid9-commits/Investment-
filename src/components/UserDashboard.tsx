@@ -26,7 +26,8 @@ import {
   ShoppingBag,
   LineChart,
   Shield,
-  Mail
+  Mail,
+  Home
 } from "lucide-react";
 import { 
   AreaChart, 
@@ -42,7 +43,7 @@ import {
 import { auth, db } from "../lib/firebase";
 import { doc, getDoc, onSnapshot, collection, query, orderBy, limit, updateDoc, addDoc, serverTimestamp, increment } from "firebase/firestore";
 import { signOut, sendEmailVerification } from "firebase/auth";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useSystemConfig } from "./SystemConfigContext";
 
 interface UserDashboardProps {
@@ -381,6 +382,8 @@ export default function UserDashboard({ onLogout }: UserDashboardProps) {
       if (crypto.length > 0 && !crypto.find((c: any) => c.symbol === selectedCrypto)) {
         // setSelectedCrypto(crypto[0].symbol); // Commented to prevent infinite loop if used incorrectly in state
       }
+    }, (err) => {
+      console.warn("Currencies listener error:", err);
     });
 
     return () => {
@@ -530,16 +533,37 @@ export default function UserDashboard({ onLogout }: UserDashboardProps) {
         animate={{ width: isSidebarOpen ? 280 : 0, x: isSidebarOpen ? 0 : -280 }}
         className="fixed lg:sticky top-0 z-[220] h-screen bg-[#16171a] border-r border-white/5 flex flex-col pt-6 overflow-hidden shadow-2xl"
       >
-        <div className="px-6 mb-10 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-brand-blue rounded-xl flex items-center justify-center font-bold text-xl shadow-lg shadow-brand-blue/20">
+        <div className="px-6 mb-8 flex items-center justify-between">
+          <Link 
+            to="/"
+            className="flex items-center gap-2 cursor-pointer group"
+            title="Go to Homepage"
+          >
+            <div className="w-10 h-10 bg-brand-blue rounded-xl flex items-center justify-center font-bold text-xl shadow-lg shadow-brand-blue/20 group-hover:scale-105 transition-transform">
               {configs.siteName.charAt(0)}
             </div>
-            <span className="text-xl font-bold tracking-tight">{configs.siteName}</span>
-          </div>
-          <button onClick={() => setIsSidebarOpen(false)} className="p-2 hover:bg-white/5 rounded-lg transition-colors">
+            <div>
+              <span className="text-xl font-bold tracking-tight group-hover:text-brand-blue transition-colors block">{configs.siteName}</span>
+              <span className="text-[10px] text-gray-500 font-semibold flex items-center gap-1 group-hover:text-gray-300 transition-colors">
+                <Home size={10} className="text-brand-blue" /> Back to Home
+              </span>
+            </div>
+          </Link>
+          <button onClick={() => setIsSidebarOpen(false)} className="p-2 hover:bg-white/5 rounded-lg transition-colors cursor-pointer">
             <X size={20} />
           </button>
+        </div>
+
+        {/* Quick Back to Website button inside sidebar menu */}
+        <div className="px-4 mb-3">
+          <Link
+            to="/"
+            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl font-bold text-sm text-gray-300 hover:text-white bg-white/5 hover:bg-brand-blue/20 border border-white/5 hover:border-brand-blue/30 transition-all group cursor-pointer"
+            title="Redirect back to Homepage"
+          >
+            <Home size={18} className="text-brand-blue group-hover:scale-110 transition-transform" />
+            <span>Main Website Home</span>
+          </Link>
         </div>
 
         <nav className="flex-1 px-4 space-y-1 overflow-y-auto">
@@ -597,15 +621,30 @@ export default function UserDashboard({ onLogout }: UserDashboardProps) {
       {/* Main Content */}
       <main className="flex-1 h-screen overflow-y-auto bg-[#0c0d10] relative">
         {/* Header */}
-        <header className="sticky top-0 z-[200] bg-[#0c0d10]/80 backdrop-blur-xl border-b border-white/5 px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        <header className="sticky top-0 z-[200] bg-[#0c0d10]/80 backdrop-blur-xl border-b border-white/5 px-4 sm:px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button 
               onClick={() => setIsSidebarOpen(!isSidebarOpen)} 
-              className="p-2 hover:bg-white/10 rounded-xl transition-colors text-gray-400 hover:text-white"
+              className="p-2 hover:bg-white/10 rounded-xl transition-colors text-gray-400 hover:text-white cursor-pointer"
+              title="Toggle Menu"
             >
               <Menu size={24} />
             </button>
-            <div className="hidden sm:flex items-center gap-3 bg-[#16171a] px-4 py-2 rounded-xl border border-white/5 text-gray-500 focus-within:border-brand-blue focus-within:text-white transition-all">
+
+            {/* Home Icon Button to redirect back to the homepage of the main website */}
+            <Link
+              to="/"
+              onClick={() => {
+                navigate("/");
+              }}
+              className="flex items-center gap-2 px-3 py-2 bg-white/5 hover:bg-brand-blue/20 hover:text-white text-gray-300 border border-white/10 hover:border-brand-blue/40 rounded-xl transition-all text-xs font-bold cursor-pointer group shadow-sm"
+              title="Back to Homepage of Main Website"
+            >
+              <Home size={18} className="text-brand-blue group-hover:scale-110 transition-transform" />
+              <span className="hidden sm:inline">Home</span>
+            </Link>
+
+            <div className="hidden md:flex items-center gap-3 bg-[#16171a] px-4 py-2 rounded-xl border border-white/5 text-gray-500 focus-within:border-brand-blue focus-within:text-white transition-all">
               <Search size={18} />
               <input type="text" placeholder="Search..." className="bg-transparent outline-none text-sm font-medium w-40 md:w-60" />
             </div>

@@ -163,47 +163,47 @@ export default function App() {
       <HashRouter>
         <Routes>
           <Route path="/" element={
-            user && user.emailVerified ? <Navigate to="/dashboard" /> : (
-              <div className="relative selection:bg-brand-blue/30 overflow-x-hidden animate-fade-in">
-                {showAuth ? (
-                  <AuthPage 
-                    onBack={() => setShowAuth(false)} 
-                    onSuccess={() => setShowAuth(false)} 
+            <div className="relative selection:bg-brand-blue/30 overflow-x-hidden animate-fade-in">
+              {showAuth ? (
+                <AuthPage 
+                  onBack={() => setShowAuth(false)} 
+                  onSuccess={() => setShowAuth(false)} 
+                />
+              ) : (
+                <>
+                  <motion.div
+                    className="fixed top-0 left-0 right-0 h-1 bg-brand-blue z-[60] origin-left"
+                    style={{ scaleX }}
                   />
-                ) : (
-                  <>
-                    <motion.div
-                      className="fixed top-0 left-0 right-0 h-1 bg-brand-blue z-[60] origin-left"
-                      style={{ scaleX }}
-                    />
-                    <Navbar onAuthClick={() => setShowAuth(true)} />
-                    <main>
-                      <Hero onAuthClick={() => setShowAuth(true)} />
-                      <Stats />
-                      <div className="max-w-7xl mx-auto px-6">
-                        <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-                      </div>
-                      <Features />
-                      <MarketTable />
-                      <WithdrawalProof />
-                      <HowToInvest />
-                      <InvestmentPlans onAuthClick={() => setShowAuth(true)} />
-                      <PoweringTrades />
-                      <DashboardShowcase />
-                      <Testimonials />
-                      <FAQ />
-                    </main>
-                    <Footer />
-                    <TransactionNotification />
-                  </>
-                )}
-                <div className="fixed inset-0 pointer-events-none -z-20">
-                  <div className="absolute top-[20%] left-[-10%] w-[500px] h-[500px] bg-brand-blue/5 rounded-full blur-[100px]" />
-                  <div className="absolute bottom-[10%] right-[-10%] w-[600px] h-[600px] bg-brand-blue/5 rounded-full blur-[120px]" />
-                </div>
+                  <Navbar onAuthClick={() => setShowAuth(true)} user={user} />
+                  <main>
+                    <Hero onAuthClick={() => setShowAuth(true)} user={user} />
+                    <Stats />
+                    <div className="max-w-7xl mx-auto px-6">
+                      <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+                    </div>
+                    <Features />
+                    <MarketTable />
+                    <WithdrawalProof />
+                    <HowToInvest />
+                    <InvestmentPlans onAuthClick={() => setShowAuth(true)} user={user} />
+                    <PoweringTrades />
+                    <DashboardShowcase />
+                    <Testimonials />
+                    <FAQ />
+                  </main>
+                  <Footer />
+                  <TransactionNotification />
+                </>
+              )}
+              <div className="fixed inset-0 pointer-events-none -z-20">
+                <div className="absolute top-[20%] left-[-10%] w-[500px] h-[500px] bg-brand-blue/5 rounded-full blur-[100px]" />
+                <div className="absolute bottom-[10%] right-[-10%] w-[600px] h-[600px] bg-brand-blue/5 rounded-full blur-[120px]" />
               </div>
-            )
+            </div>
           } />
+
+          <Route path="/home" element={<Navigate to="/" />} />
 
           <Route path="/login" element={
             user && user.emailVerified ? <Navigate to="/dashboard" /> : (
@@ -212,6 +212,22 @@ export default function App() {
                   onBack={() => window.location.href = "/#/"} 
                   onSuccess={() => window.location.href = "/#/dashboard"} 
                   defaultLogin={true}
+                />
+                <div className="fixed inset-0 pointer-events-none -z-20">
+                  <div className="absolute top-[20%] left-[-10%] w-[500px] h-[500px] bg-brand-blue/5 rounded-full blur-[100px]" />
+                  <div className="absolute bottom-[10%] right-[-10%] w-[600px] h-[600px] bg-brand-blue/5 rounded-full blur-[120px]" />
+                </div>
+              </div>
+            )
+          } />
+
+          <Route path="/register" element={
+            user && user.emailVerified ? <Navigate to="/dashboard" /> : (
+              <div className="relative selection:bg-brand-blue/30 overflow-x-hidden animate-fade-in">
+                <AuthPage 
+                  onBack={() => window.location.href = "/#/"} 
+                  onSuccess={() => window.location.href = "/#/dashboard"} 
+                  defaultLogin={false}
                 />
                 <div className="fixed inset-0 pointer-events-none -z-20">
                   <div className="absolute top-[20%] left-[-10%] w-[500px] h-[500px] bg-brand-blue/5 rounded-full blur-[100px]" />

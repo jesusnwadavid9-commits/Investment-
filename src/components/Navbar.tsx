@@ -1,13 +1,14 @@
 import { motion } from "motion/react";
-import { Menu, X, ArrowRight } from "lucide-react";
+import { Menu, X, ArrowRight, LayoutDashboard } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useSystemConfig } from "./SystemConfigContext";
 
 interface NavbarProps {
   onAuthClick: () => void;
+  user?: any;
 }
 
-export default function Navbar({ onAuthClick }: NavbarProps) {
+export default function Navbar({ onAuthClick, user }: NavbarProps) {
   const { configs } = useSystemConfig();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -23,7 +24,7 @@ export default function Navbar({ onAuthClick }: NavbarProps) {
   const navLinks = [
     { name: "Home", href: "#" },
     { name: "Features", href: "#features" },
-    { name: "Dashboard", href: "#dashboard" },
+    { name: "Dashboard", href: user && user.emailVerified ? "#/dashboard" : "#dashboard" },
     { name: "Testimonials", href: "#testimonials" },
     { name: "FAQ", href: "#faq" },
   ];
@@ -65,15 +66,26 @@ export default function Navbar({ onAuthClick }: NavbarProps) {
 
         {/* Action Button */}
         <div className="hidden md:block">
-          {configs.userRegistration && (
+          {user && user.emailVerified ? (
+            <button 
+              onClick={() => {
+                window.location.href = "/#/dashboard";
+              }}
+              className="bg-brand-blue hover:bg-brand-blue/90 text-white px-6 py-2.5 rounded-full font-medium transition-all transform hover:scale-105 flex items-center gap-2 cursor-pointer shadow-lg shadow-brand-blue/20"
+            >
+              <LayoutDashboard size={16} />
+              Go to Dashboard
+              <ArrowRight size={16} />
+            </button>
+          ) : configs.userRegistration ? (
             <button 
               onClick={onAuthClick}
-              className="bg-brand-blue hover:bg-brand-blue/90 text-white px-6 py-2.5 rounded-full font-medium transition-all transform hover:scale-105 flex items-center gap-2"
+              className="bg-brand-blue hover:bg-brand-blue/90 text-white px-6 py-2.5 rounded-full font-medium transition-all transform hover:scale-105 flex items-center gap-2 cursor-pointer"
             >
               Get Started
               <ArrowRight size={16} />
             </button>
-          )}
+          ) : null}
         </div>
 
         {/* Mobile Menu Button */}
@@ -102,17 +114,29 @@ export default function Navbar({ onAuthClick }: NavbarProps) {
               {link.name}
             </a>
           ))}
-          {configs.userRegistration && (
+          {user && user.emailVerified ? (
+            <button 
+              onClick={() => {
+                setIsOpen(false);
+                window.location.href = "/#/dashboard";
+              }}
+              className="bg-brand-blue text-white px-6 py-3 rounded-full font-medium mt-2 flex items-center justify-center gap-2 shadow-lg shadow-brand-blue/20 cursor-pointer"
+            >
+              <LayoutDashboard size={18} />
+              Go to Dashboard
+              <ArrowRight size={18} />
+            </button>
+          ) : configs.userRegistration ? (
             <button 
               onClick={() => {
                 setIsOpen(false);
                 onAuthClick();
               }}
-              className="bg-brand-blue text-white px-6 py-3 rounded-full font-medium mt-2"
+              className="bg-brand-blue text-white px-6 py-3 rounded-full font-medium mt-2 cursor-pointer"
             >
               Get Started
             </button>
-          )}
+          ) : null}
         </motion.div>
       )}
     </nav>

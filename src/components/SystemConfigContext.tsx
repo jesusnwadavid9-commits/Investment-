@@ -102,7 +102,9 @@ export const SystemConfigProvider: React.FC<{ children: React.ReactNode }> = ({ 
         setConfigs({ ...DEFAULT_CONFIGS, ...snapshot.data() } as SystemConfigs);
       } else {
         // Initialize if doesn't exist
-        setDoc(configDoc, DEFAULT_CONFIGS);
+        setDoc(configDoc, DEFAULT_CONFIGS).catch((err) => {
+          console.warn("Could not write default system_configs (insufficient permissions or offline):", err);
+        });
       }
       setLoading(false);
     }, (error) => {
